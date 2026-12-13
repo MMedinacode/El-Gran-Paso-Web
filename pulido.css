@@ -171,3 +171,24 @@ button{ transition: transform .12s var(--pl-fx); }
   flex-basis:100%; flex-shrink:0; grid-column:1 / -1;
   pointer-events:none;
 }
+
+/* ---------- DÍA A DÍA y redes (12-12-2026) ---------- */
+.dia-card{ display:flex; flex-direction:column; gap:14px; text-align:left; }
+.dia-head{ display:flex; align-items:center; gap:12px; color:inherit; text-decoration:none; }
+.dia-ico{ width:42px; height:42px; border-radius:12px; display:grid; place-items:center; color:#fff; background:var(--acento); flex:0 0 auto; }
+.dia-ico svg{ width:22px; height:22px; }
+.dia-ig{ background:linear-gradient(45deg,#F09433,#DC2743,#BC1888); }
+.dia-tt{ background:#111; }
+.dia-wa{ background:#25D366; }
+.dia-th{ background:#000; }
+.dia-txt{ display:flex; flex-direction:column; min-width:0; line-height:1.3; }
+.dia-txt b{ overflow-wrap:anywhere; }
+.dia-txt em{ font-style:normal; font-size:.85rem; color:var(--tinta-suave); }
+.dia-foto{ display:block; border-radius:var(--radio); overflow:hidden; aspect-ratio:4/3; margin-bottom:6px; }
+.dia-foto img{ width:100%; height:100%; object-fit:cover; display:block; }
+.dia-lista{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
+.dia-lista li{ display:flex; flex-direction:column; gap:2px; font-size:.95rem; }
+.dia-lista time{ font-size:.78rem; font-weight:700; color:var(--acento); text-transform:uppercase; letter-spacing:.04em; }
+.dia-lista a{ color:inherit; }
+.dia-btn{ align-self:flex-start; margin-top:auto; }
+.red-falta{ margin-top:10px; font-size:.85rem; color:var(--tinta-suave); }
