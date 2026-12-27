@@ -292,8 +292,8 @@ h1,h2,h3{ font-family:var(--font-display); font-weight:600; line-height:1.14; }
 .footer-brand{ color:#fff; font-size:1.6rem; }
 .site-footer p{ margin:6px 0 0; font-size:.9rem; opacity:.85; }
 .status-line{ display:flex; align-items:center; gap:8px; }
-.footer-links{ display:flex; flex-direction:column; gap:9px; }
-.footer-links a{ color:#7FBEE3; text-decoration:none; font-size:.92rem; font-weight:600; }
+.footer-links{ display:flex; flex-direction:column; }
+.footer-links a{ color:#7FBEE3; text-decoration:none; font-size:.92rem; font-weight:600; padding:10px 0; }
 .footer-links a:hover{ color:#fff; }
 
 .float-widget{ position:fixed; right:20px; bottom:20px; z-index:800; display:flex; flex-direction:column; gap:11px; }

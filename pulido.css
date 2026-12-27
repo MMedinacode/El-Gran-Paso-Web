@@ -191,4 +191,4 @@ button{ transition: transform .12s var(--pl-fx); }
 .dia-lista time{ font-size:.78rem; font-weight:700; color:var(--acento); text-transform:uppercase; letter-spacing:.04em; }
 .dia-lista a{ color:inherit; }
 .dia-btn{ align-self:flex-start; margin-top:auto; }
-.red-falta{ margin-top:10px; font-size:.85rem; color:var(--tinta-suave); }
+

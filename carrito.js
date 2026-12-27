@@ -17,6 +17,8 @@
        window.CARRITO_CONFIG = { href: 'https://wa.me/569...', label: 'Pedir por WhatsApp' }
      Si no se configura, busca automáticamente un link wa.me / tel: del
      propio sitio.
+   - Por WhatsApp el pedido va escrito en el mensaje. Instagram no permite
+     dejar un mensaje escrito: ahí el pedido se copia para pegarlo en el chat.
    ============================================================ */
 (function () {
   'use strict';
@@ -89,7 +91,7 @@
     var tel = document.querySelector('a[href^="tel:"]');
     if (tel) return { href: tel.getAttribute('href'), label: 'Consultar por teléfono' };
     var ig = document.querySelector('a[href*="instagram.com"]');
-    if (ig) return { href: ig.getAttribute('href'), label: 'Consultar por Instagram' };
+    if (ig) return { href: ig.getAttribute('href'), label: 'Copiar pedido y abrir Instagram' };
     return { href: '#', label: 'Consultar' };
   }
 
@@ -99,7 +101,9 @@
       '.uc-add{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:1.5px solid ' + accent + ';',
       'background:transparent;color:' + accent + ';font-size:17px;line-height:1;cursor:pointer;display:inline-flex;',
       'align-items:center;justify-content:center;transition:transform .12s ease,background .18s ease,color .18s ease;',
-      'align-self:center;margin-left:10px;font-family:inherit;padding:0;}',
+      'align-self:center;margin-left:10px;font-family:inherit;padding:0;position:relative;}',
+      // Se ve de 30px, pero el dedo tiene 44px para acertarle
+      '.uc-add::after,.uc-qty button::after{content:"";position:absolute;inset:-8px;}',
       '.uc-add:hover{background:' + accent + ';color:' + surface + ';}',
       '.uc-add:active{transform:scale(.85);}',
       '.uc-add.uc-done{background:' + accent + ';color:' + surface + ';}',
@@ -126,13 +130,13 @@
       '@keyframes ucIn{from{transform:translateX(28px);opacity:0}to{transform:none;opacity:1}}',
       '.uc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}',
       '.uc-head h3{margin:0;font-size:1.25rem;font-family:inherit;color:' + onSurface + ';}',
-      '.uc-x{background:none;border:none;font-size:26px;line-height:1;cursor:pointer;color:' + onSurface + ';padding:0 4px;}',
+      '.uc-x{background:none;border:none;font-size:26px;line-height:1;cursor:pointer;color:' + onSurface + ';width:44px;height:44px;margin:-9px;padding:0;}',
       '.uc-line{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 0;',
       'border-bottom:1px solid ' + border + ';}',
       '.uc-line-name{font-weight:600;font-size:.95rem;}',
       '.uc-line-price{white-space:nowrap;font-weight:700;color:' + accent + ';font-size:.9rem;}',
-      '.uc-qty{display:flex;align-items:center;gap:9px;margin-top:7px;}',
-      '.uc-qty button{width:26px;height:26px;border-radius:50%;border:1px solid ' + border + ';background:transparent;',
+      '.uc-qty{display:flex;align-items:center;gap:12px;margin-top:10px;}',
+      '.uc-qty button{position:relative;width:28px;height:28px;border-radius:50%;border:1px solid ' + border + ';background:transparent;',
       'color:' + onSurface + ';cursor:pointer;font-size:15px;line-height:1;font-family:inherit;padding:0;}',
       '.uc-qty button:active{transform:scale(.88);}',
       '.uc-qty span{min-width:18px;text-align:center;font-weight:700;font-size:.92rem;}',
@@ -154,6 +158,26 @@
 
   /* ---------- estado ---------- */
   var cart = [];
+  var checkout;
+
+  function textoPedido() {
+    return 'Hola, quiero pedir:\n' + cart.map(function (c) {
+      return '• ' + c.qty + ' x ' + c.name + (c.price ? ' (' + money(c.price * c.qty) + ')' : '');
+    }).join('\n') + '\nTotal: ' + document.getElementById('uc-total').textContent;
+  }
+
+  // Deja el pedido escrito en el enlace de WhatsApp. Otros enlaces no lo permiten.
+  function actualizarEnlace() {
+    var href = checkout.href;
+    if (cart.length && /wa\.me|api\.whatsapp\.com/.test(href)) {
+      var u = new URL(href);
+      u.searchParams.set('text', textoPedido());
+      href = u.href.replace(/\+/g, '%20');
+    }
+    var go = document.getElementById('uc-go');
+    go.setAttribute('href', href);
+    go.textContent = checkout.label;
+  }
 
   function render() {
     var linesEl = document.getElementById('uc-lines');
@@ -175,6 +199,7 @@
       linesEl.appendChild(p);
       totalEl.textContent = '$0';
       noteEl.textContent = '';
+      actualizarEnlace();
       return;
     }
 
@@ -237,6 +262,7 @@
       totalEl.textContent = money(total);
       noteEl.textContent = 'Total referencial según los precios publicados.';
     }
+    actualizarEnlace();
   }
 
   function addItem(name, price) {
@@ -259,7 +285,7 @@
 
   /* ---------- construcción de UI ---------- */
   function buildUI(accent, surface) {
-    var checkout = findCheckoutLink();
+    checkout = findCheckoutLink();
 
     var fab = document.createElement('button');
     fab.id = 'uc-fab';
@@ -284,11 +310,17 @@
       '<div id="uc-lines"></div>' +
       '<div class="uc-total"><span>Total</span><span id="uc-total">$0</span></div>' +
       '<p class="uc-note" id="uc-note"></p>' +
-      '<a class="uc-go" id="uc-go" target="_blank" rel="noopener">' + checkout.label + '</a>' +
+      '<a class="uc-go" id="uc-go" target="_blank" rel="noopener"></a>' +
       '</div>';
     document.body.appendChild(ov);
 
-    document.getElementById('uc-go').setAttribute('href', checkout.href);
+    document.getElementById('uc-go').addEventListener('click', function () {
+      if (!cart.length || !/instagram\.com/.test(checkout.href) || !navigator.clipboard) return;
+      var go = this;
+      navigator.clipboard.writeText(textoPedido()).then(function () {
+        go.textContent = 'Pedido copiado: pégalo en el chat';
+      }, function () { /* sin permiso para copiar: igual se abre Instagram */ });
+    });
     document.getElementById('uc-close').addEventListener('click', function () { toggle(false); });
     ov.addEventListener('click', function (e) { if (e.target === ov) toggle(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggle(false); });
